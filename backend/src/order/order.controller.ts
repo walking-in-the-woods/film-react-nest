@@ -1,13 +1,14 @@
-import { Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { OrderService } from './order.service';
-import { OrderResponseDto } from './dto/order.dto';
+import { CreateOrderDto, OrderResponseDto } from './dto/order.dto';
 
 @Controller('order')
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Post()
-  createOrder(): Promise<OrderResponseDto> {
-    return this.orderService.createOrder();
+  @HttpCode(200)
+  createOrder(@Body() dto: CreateOrderDto): Promise<OrderResponseDto> {
+    return this.orderService.createOrder(dto);
   }
 }

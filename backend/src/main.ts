@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import 'dotenv/config';
 
@@ -11,6 +11,21 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
+      exceptionFactory: (errors) => {
+        const messages = errors
+          .flatMap((e) => Object.values(e.constraints ?? {}))
+          .concat(
+            errors.flatMap((e) =>
+              Object.values(e.children ?? {}).flatMap((c) =>
+                Object.values(c.constraints ?? {}),
+              ),
+            ),
+          )
+          .filter(Boolean);
+        return new BadRequestException({
+          error: messages.join('; ') || 'Validation failed',
+        });
+      },
     }),
   );
   await app.listen(3000);
