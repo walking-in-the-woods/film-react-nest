@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { FilmsService } from './films.service';
 import { FilmsListDto, ScheduleListDto } from './dto/films.dto';
 
@@ -12,7 +12,7 @@ export class FilmsController {
   }
 
   @Get(':id/schedule')
-  getSchedule(): Promise<ScheduleListDto> {
-    return this.filmsService.getSchedule();
+  getSchedule(@Param('id') id: string): Promise<ScheduleListDto> {
+    return this.filmsService.getSchedule(id);
   }
 }
