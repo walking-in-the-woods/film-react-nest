@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { FilmsRepository } from '../repository/films.repository';
-import { ScheduleEntity } from '../repository/film.schema';
 import {
   CreateOrderDto,
   OrderResponseDto,
@@ -12,7 +11,6 @@ import {
 interface Group {
   filmId: string;
   sessionId: string;
-  session: ScheduleEntity;
   seats: string[];
   tickets: TicketDto[];
 }
@@ -56,7 +54,6 @@ export class OrderService {
           });
         }
       }
-      group.session = session;
     }
 
     // Фаза 2: атомарное бронирование по группам с откатом при ошибке
@@ -113,7 +110,6 @@ export class OrderService {
         group = {
           filmId: t.film,
           sessionId: t.session,
-          session: null as unknown as ScheduleEntity,
           seats: [],
           tickets: [],
         };

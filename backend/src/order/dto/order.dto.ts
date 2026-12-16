@@ -1,8 +1,11 @@
 import {
+  ArrayMinSize,
   IsArray,
   IsEmail,
+  IsInt,
   IsNumber,
   IsString,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -17,10 +20,12 @@ export class TicketDto {
   @IsString()
   daytime: string;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   row: number;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   seat: number;
 
   @IsNumber()
@@ -35,6 +40,7 @@ export class CreateOrderDto {
   phone: string;
 
   @IsArray()
+  @ArrayMinSize(1, { message: 'Tickets list is empty' })
   @ValidateNested({ each: true })
   @Type(() => TicketDto)
   tickets: TicketDto[];

@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { FilmDto } from '../films/dto/films.dto';
 import { FILM_MODEL, FilmEntity } from './film.schema';
+
+/**
+ * Доменная сущность фильма без расписания — то, что отдаём в списке фильмов.
+ */
+export type FilmWithoutSchedule = Omit<FilmEntity, 'schedule'>;
 
 @Injectable()
 export class FilmsRepository {
@@ -9,12 +13,12 @@ export class FilmsRepository {
     @Inject(FILM_MODEL) private readonly filmModel: Model<FilmEntity>,
   ) {}
 
-  async findAll(): Promise<FilmDto[]> {
+  async findAll(): Promise<FilmWithoutSchedule[]> {
     const docs = await this.filmModel
       .find({}, { _id: 0, schedule: 0 })
-      .lean()
+      .lean<FilmWithoutSchedule[]>()
       .exec();
-    return docs as unknown as FilmDto[];
+    return docs;
   }
 
   async findById(id: string): Promise<FilmEntity | null> {
